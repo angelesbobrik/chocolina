@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historial Clínico de Chocolina Bobrik</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-brown: #6B4226;
+    --caramel: #C47A3A;
+    --light-caramel: #F0D9BE;
+    --dark: #2C1A0E;
+    --mid: #8C6240;
+    --soft: #E8D5BE;
+    --green: #4A7C59;
+    --red-alert: #B83232;
+    --red-light: #FDEAEA;
+    --green-ok: #2D6A4F;
+    --green-light: #E8F5EE;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--warm-brown);
+    padding: 48px 0 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(196,122,58,0.2);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 10%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .paw-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 48px;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .header .subtitle {
+    font-size: 15px;
+    color: var(--light-caramel);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .header .date {
+    margin-top: 16px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* NAV */
+  .nav {
+    background: var(--dark);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 14px 18px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .nav a:hover {
+    color: var(--caramel);
+    border-bottom-color: var(--caramel);
+  }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+
+  /* SECTION */
+  section {
+    margin-bottom: 56px;
+  }
+  .section-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 26px;
+    color: var(--warm-brown);
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--light-caramel);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .icon { font-size: 22px; }
+
+  /* DATA GRID */
+  .data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--soft);
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .data-item {
+    background: #fff;
+    padding: 16px 20px;
+  }
+  .data-item:nth-child(odd) { background: #FDFAF6; }
+  .data-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mid);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .data-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--dark);
+  }
+
+  /* CONDICION BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .badge-alert { background: var(--red-light); color: var(--red-alert); }
+  .badge-ok { background: var(--green-light); color: var(--green-ok); }
+  .badge-info { background: var(--light-caramel); color: var(--warm-brown); }
+
+  /* CONDICIONES */
+  .condition-card {
+    background: #fff;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--caramel);
+  }
+  .condition-card.alert { border-left-color: var(--red-alert); }
+  .condition-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    color: var(--dark);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .condition-body {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.7;
+  }
+  .condition-meta {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--mid);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .condition-meta span::before {
+    content: '● ';
+    color: var(--caramel);
+    font-size: 8px;
+    vertical-align: middle;
+  }
+
+  /* ESTUDIOS TABLE */
+  .estudios-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--soft);
+  }
+  .estudios-table thead tr {
+    background: var(--warm-brown);
+  }
+  .estudios-table thead th {
+    padding: 13px 18px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+  }
+  .estudios-table tbody tr {
+    background: #fff;
+    transition: background 0.15s;
+  }
+  .estudios-table tbody tr:nth-child(even) { background: #FDFAF6; }
+  .estudios-table tbody tr:hover { background: var(--light-caramel); }
+  .estudios-table tbody td {
+    padding: 14px 18px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--soft);
+    vertical-align: top;
+  }
+  .estudios-table tbody tr:last-child td { border-bottom: none; }
+  .study-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--caramel);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 5px 12px;
+    border: 1.5px solid var(--caramel);
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .study-link:hover {
+    background: var(--caramel);
+    color: #fff;
+  }
+  .study-name { font-weight: 600; color: var(--dark); }
+  .study-lab { font-size: 12px; color: var(--mid); margin-top: 2px; }
+
+  /* VALORES TABLE */
+  .valores-section { margin-top: 32px; }
+  .subsection-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--warm-brown);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .valores-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--soft);
+    margin-bottom: 24px;
+    font-size: 13px;
+  }
+  .valores-table thead tr { background: #3D2B1A; }
+  .valores-table thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+  }
+  .valores-table tbody tr { background: #fff; }
+  .valores-table tbody tr:nth-child(even) { background: #FDFAF6; }
+  .valores-table tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--soft);
+    vertical-align: middle;
+  }
+  .valores-table tbody tr:last-child td { border-bottom: none; }
+  .val-alert { color: var(--red-alert); font-weight: 700; }
+  .val-ok { color: var(--green-ok); }
+  .indicator {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .ind-alert { background: var(--red-alert); }
+  .ind-ok { background: var(--green-ok); }
+  .ind-neutral { background: #bbb; }
+
+  /* NOTAS */
+  .nota {
+    background: #FFFDF8;
+    border: 1px solid var(--light-caramel);
+    border-radius: 10px;
+    padding: 18px 22px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #555;
+    margin-top: 16px;
+  }
+  .nota strong { color: var(--dark); }
+
+  /* COMPORTAMIENTO */
+  .tip-card {
+    background: #fff;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #444;
+    display: flex;
+    gap: 12px;
+  }
+  .tip-icon { font-size: 20px; flex-shrink: 0; padding-top: 1px; }
+
+  /* TIMELINE */
+  .treatment-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .treatment-drug {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .treatment-indication {
+    font-size: 14px;
+    color: var(--mid);
+  }
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--soft);
+  }
+  .timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    align-items: start;
+  }
+  .timeline-dot {
+    position: absolute;
+    left: -28px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--soft);
+    border: 2px solid var(--mid);
+  }
+  .timeline-dot-current {
+    background: var(--warm-brown);
+    border-color: var(--warm-brown);
+  }
+  .timeline-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mid);
+    padding-top: 4px;
+  }
+  .timeline-card {
+    background: #fff;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .timeline-card-current {
+    border-color: var(--caramel);
+    border-left: 3px solid var(--caramel);
+  }
+  .timeline-event {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .timeline-details {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 6px 12px;
+    align-items: baseline;
+  }
+  .tl-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--mid);
+    font-weight: 600;
+  }
+  .tl-value {
+    font-size: 14px;
+    color: var(--dark);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    text-align: center;
+    padding: 28px;
+    color: rgba(255,255,255,0.35);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  @media print {
+    .nav { display: none; }
+    body { background: #fff; }
+  }
+  @media (max-width: 600px) {
+    .header h1 { font-size: 32px; }
+    main { padding: 32px 20px 60px; }
+    .header-inner { padding: 0 20px; }
+    .nav-inner { padding: 0 12px; }
+    .data-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <span class="paw-icon"></span>
+    <h1>Chocolina</h1>
+    <div class="subtitle">Historia Clínica Veterinaria</div>
+    <div class="date">Generado el 08 de mayo de 2026</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#datos">Datos</a>
+    <a href="#tratamientos">Tratamientos</a>
+    <a href="#estudios">Estudios</a>
+    <a href="#laboratorio">Laboratorio</a>
+
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- 1. DATOS GENERALES -->
+  <section id="datos">
+    <h2 class="section-title"><span class="icon"></span> Datos de la Paciente</h2>
+    <div class="data-grid">
+      <div class="data-item">
+        <div class="data-label">Nombre</div>
+        <div class="data-value">Chocolina</div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Tutora</div>
+        <div class="data-value">Ángeles Bobrik</div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Especie / Raza</div>
+        <div class="data-value">Canino / Mestiza</div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Sexo</div>
+        <div class="data-value">Hembra — <span class="badge badge-info">Castrada</span></div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Edad</div>
+        <div class="data-value">7 años</div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Clínica veterinaria</div>
+        <div class="data-value">Vet. Point</div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Peso (marzo 2022)</div>
+        <div class="data-value">23,5 kg — CC: 3,5/5</div>
+      </div>
+      <div class="data-item">
+        <div class="data-label">Peso (agosto 2025)</div>
+        <div class="data-value">31,75 kg</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 2. TRATAMIENTOS -->
+  <section id="tratamientos">
+    <h2 class="section-title"><span class="icon"></span> Tratamientos en curso</h2>
+
+    <div class="treatment-header">
+      <div class="treatment-drug">Levotiroxina</div>
+      <div class="treatment-indication">Hipotiroidismo</div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">19/07/2025</div>
+        <div class="timeline-card">
+          <div class="timeline-event">Inicio del tratamiento</div>
+          <div class="timeline-details">
+            <span class="tl-label">Dosis</span><span class="tl-value">150 mcg / día</span>
+            <span class="tl-label">Horario</span><span class="tl-value">Una toma diaria</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot timeline-dot-current"></div>
+        <div class="timeline-date">12/03/2026</div>
+        <div class="timeline-card timeline-card-current">
+          <div class="timeline-event">Cambio de dosis <span class="badge badge-info">Dosis actual</span></div>
+          <div class="timeline-details">
+            <span class="tl-label">Dosis</span><span class="tl-value">150 mcg cada 12 hs</span>
+            <span class="tl-label">Horario</span><span class="tl-value">6:00 am — 6:00 pm</span>
+            <span class="tl-label">Indicado por</span><span class="tl-value">Endocrinóloga veterinaria</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ESTUDIOS -->
+  <section id="estudios">
+    <h2 class="section-title"><span class="icon"></span> Estudios y Documentos</h2>
+    <table class="estudios-table">
+      <thead>
+        <tr>
+          <th>Estudio</th>
+          <th>Fecha</th>
+          <th>Laboratorio / Profesional</th>
+          <th>Acceso</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="study-name">Orina completa</div>
+            <div class="study-lab">Protocolo DT1232616</div>
+          </td>
+          <td>25/04/2026</td>
+          <td>Diagnotest — MV. Javier A. Mas (MN 6910)</td>
+          <td>
+            <a class="study-link" href="https://drive.google.com/file/d/1zOhsgjJjEQZcTT9l0nwSuztAv81vmYDr/view" target="_blank">
+              Ver PDF
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="study-name">Hemograma + Bioquímica + Perfil lipídico + Tiroides</div>
+            <div class="study-lab">Protocolo DT1222898</div>
+          </td>
+          <td>18/04/2026</td>
+          <td>Diagnotest — MV. Javier A. Mas (MN 6910)</td>
+          <td>
+            <a class="study-link" href="https://drive.google.com/file/d/1w81OKntA4T5SEC-4N5E24KLyj6eB88u9/view" target="_blank">
+              Ver PDF
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="study-name">Perfil lipídico + Tiroides (T4 + TSH)</div>
+            <div class="study-lab">Protocolo DT1156108</div>
+          </td>
+          <td>21/02/2026</td>
+          <td>Diagnotest — MV. Javier A. Mas (MN 6910)</td>
+          <td>
+            <a class="study-link" href="https://drive.google.com/file/d/1uNKCNmKRU74NqJkRWKLU_7u7GVq2WCos/view" target="_blank">
+              Ver PDF
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="study-name">Hemograma completo + Bioquímica + Tiroides + Orina</div>
+            <div class="study-lab">Protocolo DT856557</div>
+          </td>
+          <td>11/06/2025</td>
+          <td>Diagnotest — MV. Javier A. Mas (MN 6910)</td>
+          <td>
+            <a class="study-link" href="https://drive.google.com/file/d/1OaZvL-r5DNvepIkAIklzB_yLlqU1S9GP/view" target="_blank">
+              Ver PDF
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="study-name">Cardiología — ECG + Ecocardiografía</div>
+            <div class="study-lab">Control cardiológico</div>
+          </td>
+          <td>11/06/2025</td>
+          <td>Dr. Juan Pablo Teyssandier — Vet. UBA MN 8681</td>
+          <td>
+            <a class="study-link" href="https://drive.google.com/file/d/1A-8UMP8QilVN3AdaffXu13bLw6mEXBOB/view" target="_blank">
+              Ver PDF
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <div class="study-name">Informe histopatológico — Codo derecho</div>
+            <div class="study-lab">Protocolo N° 20043052</div>
+          </td>
+          <td>19/04/2020</td>
+          <td>Dr. Roberto H. Trigo — Vet. UBA MN 9519</td>
+          <td>
+            <a class="study-link" href="https://drive.google.com/file/d/1-sLxSjX0svTaOM8a5lzKp4R9pTkihDU-/view" target="_blank">
+              Ver PDF
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. LABORATORIO -->
+  <section id="laboratorio">
+    <h2 class="section-title"><span class="icon"></span> Resumen de Valores de Laboratorio</h2>
+
+    <div class="valores-section">
+      <div class="subsection-title">Tiroides — Evolución del tratamiento</div>
+      <table class="valores-table">
+        <thead>
+          <tr>
+            <th>Parámetro</th>
+            <th>Jun 2025 (pre-tto)</th>
+            <th>Feb 2026</th>
+            <th>Abr 2026</th>
+            <th>Referencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>T4 total</strong></td>
+            <td>1,46 µg%</td>
+            <td>3,20 µg%</td>
+            <td>2,35 µg%</td>
+            <td>1,0 – 3,0 µg%</td>
+          </tr>
+          <tr>
+            <td><strong>TSH</strong></td>
+            <td>1,38 ng/ml</td>
+            <td>0,70 ng/ml</td>
+            <td>1,48 ng/ml</td>
+            <td>&lt; 0,35 ng/ml</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="valores-section">
+      <div class="subsection-title">Colesterol y lípidos</div>
+      <table class="valores-table">
+        <thead>
+          <tr>
+            <th>Parámetro</th>
+            <th>Jun 2025</th>
+            <th>Feb 2026</th>
+            <th>Abr 2026</th>
+            <th>Referencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Colesterol total</strong></td>
+            <td>290 mg/dl</td>
+            <td>253 mg/dl</td>
+            <td>288 mg/dl</td>
+            <td>Hasta 220 mg/dl</td>
+          </tr>
+          <tr>
+            <td><strong>Colesterol LDL</strong></td>
+            <td>—</td>
+            <td>79 mg/dl</td>
+            <td>87 mg/dl</td>
+            <td>Hasta 60 mg/dl</td>
+          </tr>
+          <tr>
+            <td><strong>Colesterol HDL</strong></td>
+            <td>—</td>
+            <td>161 mg/dl</td>
+            <td>191 mg/dl</td>
+            <td>Desde 100 mg/dl</td>
+          </tr>
+          <tr>
+            <td><strong>Triglicéridos</strong></td>
+            <td>42 mg/dl</td>
+            <td>66 mg/dl</td>
+            <td>48 mg/dl</td>
+            <td>Hasta 120 mg/dl</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="valores-section">
+      <div class="subsection-title">Hemograma — Abril 2026 (último registro)</div>
+      <table class="valores-table">
+        <thead>
+          <tr><th>Parámetro</th><th>Valor</th><th>Referencia</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hematocrito</td>
+            <td>57%</td>
+            <td>35–55%</td>
+          </tr>
+          <tr>
+            <td>Glóbulos rojos</td>
+            <td>8.100.000 /mm³</td>
+            <td>5.000.000–8.000.000</td>
+          </tr>
+          <tr>
+            <td>Hemoglobina</td>
+            <td>18,7 g/dl</td>
+            <td>12–18 g/dl</td>
+          </tr>
+          <tr>
+            <td>Glóbulos blancos</td>
+            <td>8.600 /mm³</td>
+            <td>5.000–15.000</td>
+          </tr>
+          <tr>
+            <td>Plaquetas</td>
+            <td>372.500 /mm³</td>
+            <td>120.000–500.000</td>
+          </tr>
+          <tr>
+            <td>Urea</td>
+            <td>70 mg/dl</td>
+            <td>15–45 mg/dl</td>
+          </tr>
+          <tr>
+            <td>Creatinina</td>
+            <td>1,01 mg/dl</td>
+            <td>Hasta 1,40</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="valores-section">
+      <div class="subsection-title">Orina completa — Abril 2026</div>
+      <table class="valores-table">
+        <thead>
+          <tr><th>Parámetro</th><th>Resultado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Color / Aspecto</td><td>Amarillo / Límpido</td></tr>
+          <tr><td>Densidad</td><td>1037</td></tr>
+          <tr><td>pH</td><td>6,0</td></tr>
+          <tr><td>Proteínas</td><td>Contiene (+)</td></tr>
+          <tr><td>Leucocitos</td><td>0–1 por campo</td></tr>
+          <tr><td>Hematíes</td><td>No contiene</td></tr>
+          <tr><td>Cristales</td><td>Microoxalatos de calcio: aislados</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+
+</main>
+
+<footer>
+  Historia Clínica de Chocolina &nbsp;·&nbsp; Propietaria: Ángeles Bobrik &nbsp;·&nbsp; Vet. Point — El Palomar &nbsp;·&nbsp; Diagnotest (011) 4460-0018
+</footer>
+
+</body>
+</html>
